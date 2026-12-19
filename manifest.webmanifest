@@ -1,7 +1,7 @@
 {
   "name": "EmmyHenz V4 — Smart Update",
   "short_name": "EmmyHenz V4",
-  "description": "Explore the EmmyHenz V4 Smart Update — 72 commands, HD downloads, 1 GB files on Premium, AI tools and a live demo.",
+  "description": "Explore the EmmyHenz V4 Smart Update — 72 commands, HD downloads, 1 GB files on Premium, AI tools and a live chat right on the page.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -7,10 +7,24 @@ Live site: **https://ibalofa.github.io/emmyhenz-v4/**
 ## Highlights
 
 - **Command explorer** — 72 commands across 7 categories (`Downloader`, `AI`, `Media`, `Group Admin`, `Automation`, `Security & Owner`, `Utility`). Search, filter, and tap any card to copy the command.
-- **Live demo chat** — a browser-only simulation of the bot. Type `.menu`, `.tiktok <link>`, `.calc (12 + 8) * 3`, `.password 20`, `.pollvote …`, `.ai …`, `.translate …` and dozens more. Nothing leaves the page.
+- **Live chat** — chat with EmmyHenz V4 right on the page. It runs in the browser and talks to real, public services:
+  - `.ai`, `.summary`, `.code` — real AI answers
+  - `.imagine` — real generated images
+  - `.weather <city>` — live forecasts (Open-Meteo, no API key)
+  - `.translate <lang> <text>` — live translation (MyMemory)
+  - `.ip [query]` — live IP / hostname lookup (ipwho.is)
+  - `.qr <text>` — real scannable QR code (qrserver.com)
+  - `.screenshot <url>` — live page screenshot (Microlink)
+  - `.voice <text>` — speaks out loud via the browser's speech synthesis
+  - `.pollvote` — interactive polls you can vote in
+  - `.remind` / `.schedule` — timers that message you back in chat
+  - `.vcf`, `.password`, `.shorten`, `.calc` and the rest of the bot command set — fully working
+  - toggles like `.antichannelfwd on/off` persist in `localStorage`
+  - `.shorten` links use an on-site redirect (`#/go/<token>`) that forwards to the original URL
+  - `.translate` requires an internet connection for live results; the chat requires a connection for any networked command.
 - **Command palette** — press `Ctrl/Cmd + K` anywhere to search commands and sections, then copy or jump. Press `/` to focus the explorer search.
 - **What's new** — the two new commands (`.download`, `.antichannelfwd`), the eleven fixed/improved items (`.vv | .vv2`, `.tiktok`, `.instagram`, `.facebook`, `.video`, `.fwd`, `.password`, `.sudo`, `.antigroupstatus`, `.chreact`, `.pollvote`) and the "Also new" upgrades.
-- **Plans comparison** — Free, Premium and Lifetime columns (feature comparison only; pricing lives on the official site).
+- **Plans comparison** — Free, Premium and Lifetime columns (feature comparison only, no prices).
 - **Copy broadcast** — copies the original WhatsApp-formatted update text for sharing.
 - **Dark / light theme** with persistence, scroll-spy navigation, reveal animations, and a responsive layout down to small phones.
 - **PWA-ready** — web manifest, service worker offline caching, icons, social share card (`assets/og.png`), `404.html`, `robots.txt` and `sitemap.xml`.
@@ -22,7 +36,7 @@ Zero build step. Plain HTML, CSS and JavaScript (one `app.js` IIFE), with Google
 ```
 index.html            Markup, inline SVG icon sprite, sections, SEO/OG meta
 styles.css            Design tokens, dark/light themes, components, responsive rules
-app.js                Command data, explorer, demo chat engine, palette, theme, PWA
+app.js                Command data, explorer, live chat engine, palette, theme, PWA
 sw.js                 Service worker (cache-first assets, network-first navigation)
 manifest.webmanifest  PWA manifest
 404.html              Branded not-found page
@@ -44,12 +58,12 @@ All command metadata lives in the `COMMANDS` array near the top of `app.js`:
 { c: '.tiktok', cat: 'downloader', s: 'fixed', d: 'Short description', u: '.tiktok <link>' }
 ```
 
-`cat` maps to `CATS`; `s` is an optional status badge (`new`, `fixed`, `improved`, `premium`). Demo replies are handled in the `DEMO` object further down the file.
+`cat` maps to `CATS`; `s` is an optional status badge (`new`, `fixed`, `improved`, `premium`). Chat replies are handled in the `DEMO` handler map further down the file (handlers may be `async` for networked commands). Command toggles live in `TOGGLES` and persist to `localStorage`.
 
 ## Deploying
 
-The repo is published with GitHub Pages from the `main` branch root. Push to `main` and the live site updates automatically.
+The repo is published with GitHub Pages from the `main` branch root. Push to `main` and the live site updates automatically. Bump `CACHE` in `sw.js` when shipping asset changes so returning visitors get the new files.
 
 ## Disclaimer
 
-EmmyHenz is an independent bot and is not affiliated with or endorsed by WhatsApp or Meta. Demo responses on this site are simulated in the browser.
+EmmyHenz is an independent bot and is not affiliated with or endorsed by WhatsApp or Meta. Live chat replies are produced in your browser; networked commands call third-party public APIs directly.

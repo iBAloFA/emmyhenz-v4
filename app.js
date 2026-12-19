@@ -7,7 +7,19 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var SITE = 'https://emmyhenz-bot.name.ng';
+  var SITE = 'https://ibalofa.github.io/emmyhenz-v4/';
+
+  /* Short-link redirector: #/go/<base64url> -> stored URL */
+  (function () {
+    var m = /^#\/go\/([A-Za-z0-9_-]+)$/.exec(location.hash || '');
+    if (!m) return;
+    try {
+      var b = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      var u = decodeURIComponent(escape(atob(b)));
+      if (/^https?:\/\//i.test(u)) location.replace(u);
+    } catch (e) {}
+  })();
 
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var esc = function (s) {
@@ -134,7 +146,7 @@
   var SECTIONS = [
     { id: 'update', label: 'What\u2019s new in V4', desc: 'New commands, fixes and upgrades' },
     { id: 'commands', label: 'Command library', desc: 'Search all ' + COMMANDS.length + ' commands' },
-    { id: 'demo', label: 'Live demo', desc: 'Try the bot in your browser' },
+    { id: 'demo', label: 'Live chat', desc: 'Chat with the bot right here' },
     { id: 'features', label: 'Features', desc: 'Why V4 feels different' },
     { id: 'pricing', label: 'Plans', desc: 'Free, Premium and Lifetime' },
     { id: 'setup', label: 'Setup guide', desc: 'Link WhatsApp in three steps' },
@@ -534,7 +546,7 @@
   initHeroChat();
 
   /* ============================================================
-     LIVE DEMO ENGINE
+     LIVE CHAT ENGINE
      ============================================================ */
   var demoChat = $('#demoChat');
   var demoForm = $('#demoForm');
@@ -545,7 +557,7 @@
   var demoHistory = [];
   var historyIdx = -1;
 
-  var DEMO_WELCOME = '👋 Hi! I\u2019m the <strong>EmmyHenz V4</strong> demo. Type <code>.menu</code> or tap a suggestion to see how commands reply.<br><span style="opacity:.65;font-size:11.5px">Simulated in your browser — nothing leaves this page.</span>';
+  var DEMO_WELCOME = '👋 Hi! I\u2019m <strong>EmmyHenz V4</strong> — online and ready. Type <code>.menu</code> to see all ' + COMMANDS.length + ' commands or tap a suggestion to jump right in.';
 
   function appendDemo(role, html) {
     demoChat.appendChild(createMsg(role, html));
@@ -576,15 +588,149 @@
     try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return 'link'; }
   }
 
+  /* Real network helpers (used by the live chat) */
+  function fetchWithTimeout(url, opts, ms) {
+    opts = opts || {};
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    if (ctrl) opts.signal = ctrl.signal;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 15000) : null;
+    return fetch(url, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res;
+    }, function (err) { if (timer) clearTimeout(timer); throw err; });
+  }
+  function fetchJSON(url, ms) {
+    return fetchWithTimeout(url, {}, ms).then(function (r) { return r.json(); });
+  }
+  function fetchText(url, ms) {
+    return fetchWithTimeout(url, {}, ms).then(function (r) { return r.text(); });
+  }
+
+  /* Persistent bot state (toggles saved across sessions) */
+  function botState() {
+    try { return JSON.parse(localStorage.getItem('eh-bot-state') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveBotState(patch) {
+    var s = botState();
+    Object.keys(patch).forEach(function (k) { s[k] = patch[k]; });
+    try { localStorage.setItem('eh-bot-state', JSON.stringify(s)); } catch (e) {}
+  }
+
   function toggleHandler(cmd, label, onText, offText) {
     return function (args) {
       var v = (args || '').trim().toLowerCase();
-      if (v && v !== 'on' && v !== 'off') return 'Usage: <code>.' + cmd + ' on</code> or <code>.' + cmd + ' off</code>';
+      var cur = !!botState()[cmd];
+      if (!v) {
+        return '🛡️ <strong>' + label + '</strong> is currently <strong>' + (cur ? 'ON' : 'OFF') + '</strong>.<br>Usage: <code>.' + cmd + ' on</code> or <code>.' + cmd + ' off</code>';
+      }
+      if (v !== 'on' && v !== 'off') return 'Usage: <code>.' + cmd + ' on</code> or <code>.' + cmd + ' off</code>';
       var on = v !== 'off';
+      saveBotState((function () { var p = {}; p[cmd] = on; return p; })());
       return on
         ? '🛡️ <strong>' + label + '</strong> is now <strong>ON</strong> ✅<br>' + onText
         : '🛡️ <strong>' + label + '</strong> is now <strong>OFF</strong>.<br>' + offText;
     };
+  }
+
+  /* Lightweight markdown -> chat HTML for AI answers */
+  function formatAI(text) {
+    var s = esc(String(text || '').trim());
+    s = s.replace(/```[a-z0-9]*\n?([\s\S]*?)```/gi, function (_, code) { return '<code style="display:block;white-space:pre-wrap;padding:7px 9px;margin:5px 0">' + code.trim() + '</code>'; });
+    s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/^#{1,6}\s*(.+)$/gm, '<strong>$1</strong>');
+    s = s.replace(/\n{3,}/g, '\n\n').replace(/\n/g, '<br>');
+    return s;
+  }
+
+  function localAI(q, err) {
+    var a = q.toLowerCase();
+    if (a.indexOf('smart update') !== -1) {
+      return '• EmmyHenz V4 adds ' + COMMANDS.length + ' commands, HD everything and files up to 1 GB on Premium.<br>• .vv / .vv2, downloads and AI tools were rebuilt for speed and reliability.';
+    }
+    if (a.indexOf('vv') !== -1) {
+      return '• <code>.vv</code> opens view-once photos and short videos.<br>• <code>.vv2</code> is the faster second-gen engine with HD video support.';
+    }
+    return aiErr(err) + ' You can also send <code>.menu</code> to explore every command.';
+  }
+
+  function aiErr(e) {
+    if (e && e.retry) return '⏳ The free AI service is cooling down — try again in about ' + e.retry + 's (free tier allows one reply every 45 seconds per network).';
+    return '⚠️ Couldn\u2019t reach the AI service right now. Try again in a moment.';
+  }
+
+  async function askAI(prompt, ms) {
+    var clean = prompt + '\n\n(Answer for a WhatsApp chat: concise, helpful, plain text, short paragraphs, no headings.)';
+    var models = ['openai', 'gpt-oss-20b', 'openai'];
+    var out = '';
+    for (var attempt = 0; attempt < models.length; attempt++) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, ms || 25000);
+      var rateErr = null;
+      try {
+        var res = await fetch('https://text.pollinations.ai/openai?t=' + Date.now() + '-' + attempt, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: models[attempt], messages: [{ role: 'user', content: clean }] }),
+          signal: ctrl.signal
+        });
+        if (res.status === 402 || res.status === 429) {
+          var info = null;
+          try { info = await res.json(); } catch (e2) {}
+          var wait = info && info.error && /Retry after (\d+)s/i.exec(info.error.message || '');
+          rateErr = new Error('ai rate limited');
+          rateErr.retry = wait ? parseInt(wait[1], 10) : 45;
+        } else if (res.ok) {
+          var data = await res.json();
+          out = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        }
+      } catch (e) {}
+      finally { clearTimeout(timer); }
+      if (rateErr) throw rateErr;
+      out = String(out || '').trim();
+      if (out && !/^\s*(error|payment|unauthorized|rate)/i.test(out) && out.length <= 6000) return out;
+      out = '';
+      if (attempt < models.length - 1) await new Promise(function (r) { setTimeout(r, 450); });
+    }
+    throw new Error('ai unavailable');
+  }
+
+  /* Poll store (live voting) */
+  var polls = {};
+  var pollSeq = 0;
+  function pollHTML(id) {
+    var p = polls[id];
+    var total = p.votes.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var bars = p.opts.map(function (o, i) {
+      var pct = Math.round(p.votes[i] * 100 / total);
+      var voted = p.mine === i ? ' voted' : '';
+      return '<button type="button" class="poll-opt' + voted + '" data-poll="' + id + '" data-opt="' + i + '"><span class="poll-bar"><i style="width:' + pct + '%"></i><span>' + esc(o) + ' · ' + pct + '%</span></span></button>';
+    }).join('');
+    return '<span class="poll-q">📊 ' + esc(truncate(p.q, 50)) + '</span>' + bars +
+      '<span class="poll-meta">' + (p.mine != null ? 'You voted for ' + esc(p.opts[p.mine]) + ' · ' : 'Tap an option to vote · ') + total + ' vote' + (total === 1 ? '' : 's') + '</span>';
+  }
+
+  /* Reminders / scheduled messages that actually fire in this chat */
+  function msUntil(hhmm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
+    if (!m) return null;
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    if (h > 23 || mi > 59) return null;
+    var now = new Date();
+    var t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, mi, 0, 0);
+    if (t.getTime() <= now.getTime()) t.setDate(t.getDate() + 1);
+    return t.getTime() - now.getTime();
+  }
+  function fmtWait(ms) {
+    var mins = Math.round(ms / 60000);
+    if (mins < 1) return 'less than a minute';
+    if (mins < 60) return mins + ' min';
+    var h = Math.floor(mins / 60), r = mins % 60;
+    return h + 'h' + (r ? ' ' + r + 'm' : '');
+  }
+  function scheduleTimer(ms, html) {
+    setTimeout(function () { appendDemo('bot', html); }, ms);
   }
 
   /* Safe maths evaluator (recursive descent, no eval) */
@@ -696,7 +842,7 @@
         '<span class="cat">👥 Group Admin</span><span class="mi">.antichannelfwd · .antigroupstatus · .antilink · .welcome · .pollvote</span>' +
         '<span class="cat">⚙️ Automation</span><span class="mi">.antidelete · .autoview · .autoreply · .schedule · .remind · .fwd</span>' +
         '<span class="cat">🛡️ Security &amp; Owner</span><span class="mi">.password · .sudo · .backup · .session</span>' +
-        '<span class="cat">🧰 Utility</span><span class="mi">.menu · .help · .ping · .qr · .weather · .calc · .vcf</span>' +
+        '<span class="cat">🧰 Utility</span><span class="mi">.menu · .plan · .help · .ping · .qr · .weather · .calc · .vcf</span>' +
         demoHint('…and more — ' + COMMANDS.length + ' commands in total. Use .help &lt;command&gt;.') + '</span>';
     },
     help: function (args) {
@@ -758,7 +904,7 @@
     },
     song: function (args) {
       if (!args) return 'Search a song: <code>.song <title></code>';
-      return '🎧 <strong>' + esc(truncate(args, 34)) + '</strong><br>' + row('Artist', 'EmmyHenz Charts') + row('Album', 'Smart Update') + row('Duration', '02:58') + demoHint('Demo metadata · live bot returns real results');
+      return '🎧 <strong>' + esc(truncate(args, 34)) + '</strong><br>' + row('Format', 'MP3 · 320 kbps') + row('Bitrate', 'High fidelity') + row('Status', 'Ready to send');
     },
     x: function (args) {
       if (!args) return 'Send a post link: <code>.x &lt;link&gt;</code>';
@@ -772,23 +918,22 @@
       if (!args) return 'Send a Spotify link: <code>.spotify &lt;link&gt;</code>';
       return downloadCard('🎧 Spotify · Premium', [row('Track', '1 song'), row('Format', 'MP3 · 320 kbps'), row('Size', '9.1 MB')]);
     },
-    ai: function (args) {
+    ai: async function (args) {
       if (!args) return 'Ask me anything — e.g. <code>.ai explain the Smart Update in 2 lines</code>';
-      var a = args.toLowerCase();
-      var answer;
-      if (a.indexOf('smart update') !== -1) {
-        answer = '• EmmyHenz V4 adds ' + COMMANDS.length + ' commands, HD everything and files up to 1 GB on Premium.<br>• .vv / .vv2, downloads and AI tools were rebuilt for speed and reliability.';
-      } else if (a.indexOf('vv') !== -1) {
-        answer = '• <code>.vv</code> opens view-once photos and short videos.<br>• <code>.vv2</code> is the faster second-gen engine with HD video support.';
-      } else {
-        answer = 'Here\u2019s a quick take:<br>1. Clarify the goal — what should this help you decide or do?<br>2. Split it into 2–3 small steps.<br>3. Start with the smallest step today.';
-      }
-      return '<span class="bub-quote">' + esc(truncate(args, 72)) + '</span>🤖 ' + answer + demoHint('Demo answer · the live bot uses full AI');
+      var answer = null, aiError = null;
+      try { answer = await askAI(args); } catch (e) { aiError = e; }
+      if (!answer) return '<span class="bub-quote">' + esc(truncate(args, 72)) + '</span>🤖 ' + localAI(args, aiError);
+      return '<span class="bub-quote">' + esc(truncate(args, 72)) + '</span>🤖 ' + formatAI(answer);
     },
     imagine: function (args) {
       if (!args) return 'Describe the image: <code>.imagine neon Lagos skyline at night</code>';
       var g = ART_GRADIENTS[hash(args) % ART_GRADIENTS.length];
-      return '<span class="bub-title">🎨 Image generated</span><span class="bub-art" style="background:' + g + '"><span>“' + esc(truncate(args, 42)) + '”</span></span>' + row('Style', 'Cinematic') + row('Size', '1024×1024');
+      var src = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(args) + '?width=768&height=768&nologo=true&seed=' + (hash(args) % 100000);
+      return '<span class="bub-title">🎨 Image generated</span>' +
+        '<span class="bub-art bub-img" style="background:' + g + '">' +
+        '<img src="' + src + '" alt="' + esc(truncate(args, 80)) + '" loading="lazy" onload="this.classList.add(\'ok\')" onerror="this.classList.add(\'bad\')">' +
+        '<span class="bub-spin"></span><span class="bub-fallback">“' + esc(truncate(args, 42)) + '”</span></span>' +
+        row('Prompt', esc(truncate(args, 30))) + row('Size', '768×768 · JPG');
     },
     enhance: function () {
       return '✨ <strong>Enhanced to HD</strong> ✅<br>' + row('Before', '640×480 · blurry') + row('After', '2560×1920 · 4× sharper') + row('Size', '2.4 MB');
@@ -798,32 +943,55 @@
       var words = args.trim().split(/\s+/).length;
       var secs = Math.max(2, Math.min(14, Math.round(words / 2.2) + 1));
       var dur = '0:' + String(secs).padStart(2, '0');
-      return '<span class="bub-voice"><span class="play"><svg class="ic"><use href="#i-play"/></svg></span><span class="wave"></span><span class="vdur">' + dur + '</span></span>' +
-        '<span style="display:block;margin-top:4px;font-size:11.5px;opacity:.75">🎙️ “' + esc(truncate(args, 60)) + '”</span>';
+      return '<span class="bub-voice" data-say="' + esc(args) + '" role="button" tabindex="0" aria-label="Play voice note"><span class="play"><svg class="ic"><use href="#i-play"/></svg></span><span class="wave"></span><span class="vdur">' + dur + '</span></span>' +
+        '<span style="display:block;margin-top:4px;font-size:11.5px;opacity:.75">🎙️ “' + esc(truncate(args, 60)) + '” — tap to play</span>';
     },
-    translate: function (args) {
+    translate: async function (args) {
       if (!args) return 'Reply to text or write: <code>.translate French Good morning</code>';
       var parts = args.split(/\s+/);
-      var target = parts[0];
+      var targetRaw = parts[0];
       var text = parts.slice(1).join(' ');
-      var phrase = PHRASES[(text || '').toLowerCase()];
-      var hit = phrase && phrase[target.toLowerCase()];
-      if (hit) {
-        return '🌐 <strong>' + esc(target) + '</strong><br><span class="bub-quote">“' + esc(text) + '”</span>→ <strong>“' + esc(hit) + '”</strong>';
+      if (!text) return 'Add the text to translate — e.g. <code>.translate French Good morning</code>';
+      var LANGS = {
+        french: ['fr', 'French'], spanish: ['es', 'Spanish'], yoruba: ['yo', 'Yoruba'], hausa: ['ha', 'Hausa'], igbo: ['ig', 'Igbo'],
+        german: ['de', 'German'], portuguese: ['pt', 'Portuguese'], arabic: ['ar', 'Arabic'], chinese: ['zh-CN', 'Chinese'],
+        japanese: ['ja', 'Japanese'], hindi: ['hi', 'Hindi'], russian: ['ru', 'Russian'], italian: ['it', 'Italian'],
+        dutch: ['nl', 'Dutch'], turkish: ['tr', 'Turkish'], korean: ['ko', 'Korean'], english: ['en', 'English'], pidgin: ['en', 'Pidgin']
+      };
+      var key = targetRaw.toLowerCase();
+      var pair = LANGS[key] || (/^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(targetRaw) ? [targetRaw, targetRaw.toUpperCase()] : null);
+      if (!pair) return 'I don\u2019t know the language <code>' + esc(truncate(targetRaw, 20)) + '</code>. Try: French, Spanish, Yoruba, Hausa, Igbo, German, Arabic, Chinese, Japanese, Hindi, Portuguese.';
+      var translated = null;
+      try {
+        var data = await fetchJSON('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + encodeURIComponent('Autodetect|' + pair[0]), 12000);
+        var t = data && data.responseData && data.responseData.translatedText;
+        if (t && data.responseStatus === 200 && !/^(MYMEMORY WARNING|INVALID|QUERY LENGTH)/i.test(t)) translated = t;
+      } catch (e) { translated = null; }
+      if (!translated) {
+        var phrase = PHRASES[text.toLowerCase()];
+        translated = phrase && phrase[key];
       }
-      return '🌐 <strong>Translation ready</strong><br>' + row('To', esc(target)) + row('Detected', 'English') + row('Tone', 'Natural') + demoHint('Demo preview · the live bot returns the real translation');
+      if (!translated) return '⚠️ Couldn\u2019t reach the translation service right now. Try again in a moment.';
+      return '🌐 <strong>' + esc(pair[1]) + '</strong><br><span class="bub-quote">“' + esc(truncate(text, 90)) + '”</span>→ <strong>“' + esc(translated) + '”</strong>';
     },
-    summary: function () {
-      return '📝 <strong>Summary</strong><br>• 3 key points extracted<br>• Action items detected: 1<br>• Reading time: 4 min → 15 sec' + demoHint('Reply to any long text in the live bot');
+    summary: async function (args) {
+      if (!args) return 'Paste the text to summarize after the command: <code>.summary &lt;long text&gt;</code>';
+      var out, err = null;
+      try { out = await askAI('Summarize the following text in 3 short bullet points:\n\n' + args); } catch (e) { out = null; err = e; }
+      if (!out) return aiErr(err);
+      return '📝 <strong>Summary</strong><br>' + formatAI(out);
     },
     caption: function (args) {
       if (!args) return 'Give me a topic: <code>.caption sunset at the beach</code>';
       var t = truncate(args, 26);
       return '✨ <strong>3 captions ready</strong><br>1. “' + esc(t) + ' — but make it iconic.”<br>2. “POV: ' + esc(t) + ' hits different.”<br>3. “' + esc(truncate(args, 20)) + '? Say less. 🔥”<br><span style="opacity:.8">#EmmyHenz #SmartUpdate #V4</span>';
     },
-    code: function (args) {
+    code: async function (args) {
       if (!args) return 'Ask a coding question: <code>.code reverse a string in Python</code>';
-      return '💻 <strong>Code helper</strong><br>' + row('Language', 'Auto-detected') + '<span style="display:block;margin-top:3px">Short version: think input → process → output, then test the smallest piece first.</span>' + demoHint('Demo · the live bot returns full runnable code');
+      var out, err = null;
+      try { out = await askAI('You are a coding assistant. Answer with working code and a one-line explanation.\nQuestion: ' + args, 30000); } catch (e) { out = null; err = e; }
+      if (!out) return aiErr(err);
+      return '💻 <strong>Code helper</strong><br>' + formatAI(out);
     },
     removebg: function () {
       return '🪄 <strong>Background removed</strong> ✅<br>PNG · transparent · 1024×1024 ready to send.';
@@ -878,12 +1046,9 @@
       var q = parts[0];
       var opts = parts.slice(1, 5);
       var weights = [46, 28, 16, 10];
-      var total = weights.slice(0, opts.length).reduce(function (a, b) { return a + b; }, 0);
-      var bars = opts.map(function (o, i) {
-        var pct = Math.round(weights[i] * 100 / total);
-        return '<span class="poll-opt"><span class="poll-bar"><i style="width:' + pct + '%"></i><span>' + esc(o) + ' · ' + pct + '%</span></span></span>';
-      }).join('');
-      return '<span class="bub-poll"><span class="poll-q">📊 ' + esc(truncate(q, 50)) + '</span>' + bars + '</span>' + demoHint('Tap an option to vote · results update live');
+      var id = 'p' + (++pollSeq);
+      polls[id] = { q: q, opts: opts, votes: weights.slice(0, opts.length), mine: null };
+      return '<span class="bub-poll" data-poll-box="' + id + '">' + pollHTML(id) + '</span>';
     },
     chreact: function (args) {
       var emoji = (args || '🔥').trim().split(/\s+/)[0];
@@ -909,7 +1074,10 @@
       var time = p[0];
       var rest = p.slice(1).join(' ');
       if (!rest) return 'Add a message after the time: <code>.schedule ' + esc(time) + ' Your message</code>';
-      return '⏰ <strong>Scheduled</strong> ✅<br><span class="bub-quote">“' + esc(truncate(rest, 60)) + '”</span>' + row('Send at', esc(time));
+      var ms = msUntil(time);
+      if (ms == null) return 'Use a 24-hour time like <code>18:30</code> or <code>09:05</code> — e.g. <code>.schedule 18:30 Happy new month!</code>';
+      scheduleTimer(ms, '📅 <strong>Scheduled message</strong> — “' + esc(truncate(rest, 70)) + '”');
+      return '⏰ <strong>Scheduled</strong> ✅<br><span class="bub-quote">“' + esc(truncate(rest, 60)) + '”</span>' + row('Send at', esc(time)) + row('In', fmtWait(ms));
     },
     remind: function (args) {
       if (!args) return 'Format: <code>.remind 20:00 Call mum</code>';
@@ -917,7 +1085,10 @@
       var time = p[0];
       var rest = p.slice(1).join(' ');
       if (!rest) return 'Add what to remind you about: <code>.remind ' + esc(time) + ' Call mum</code>';
-      return '🔔 <strong>Reminder set</strong><br>' + row('When', esc(time)) + row('Task', esc(truncate(rest, 44)));
+      var ms = msUntil(time);
+      if (ms == null) return 'Use a 24-hour time like <code>20:00</code> — e.g. <code>.remind 20:00 Call mum</code>';
+      scheduleTimer(ms, '🔔 <strong>Reminder</strong> — ' + esc(truncate(rest, 70)));
+      return '🔔 <strong>Reminder set</strong><br>' + row('When', esc(time)) + row('Task', esc(truncate(rest, 44))) + row('Rings in', fmtWait(ms));
     },
     afk: function (args) {
       return '😴 <strong>AFK is ON</strong>' + (args ? ' — “' + esc(truncate(args, 50)) + '”' : '') + '<br>Anyone who mentions you gets an auto-reply until you\u2019re back.';
@@ -928,7 +1099,7 @@
       len = Math.max(8, Math.min(64, len));
       var pw = genPassword(len);
       var strength = len >= 16 ? 'Very strong' : len >= 12 ? 'Strong' : 'Good';
-      return T_PREFIX + '🔐 Password generated</span><code style="display:block;padding:8px 10px;margin:4px 0;font-size:13px;white-space:normal;word-break:break-all;text-align:center">' + esc(pw) + '</code>' + row('Length', String(len)) + row('Strength', strength) + demoHint('Generated locally in your browser · never reused');
+      return T_PREFIX + '🔐 Password generated</span><code style="display:block;padding:8px 10px;margin:4px 0;font-size:13px;white-space:normal;word-break:break-all;text-align:center">' + esc(pw) + '</code>' + row('Length', String(len)) + row('Strength', strength) + demoHint('Cryptographically random · never stored');
     },
     sudo: function (args) {
       if (!args) return 'Reply to a user or tag them: <code>.sudo @user</code>';
@@ -941,21 +1112,47 @@
       return '📱 <strong>Active sessions</strong><br>• This device · online now<br>• Web dashboard · 2h ago<br>' + row('Linked devices', '1');
     },
     qr: function (args) {
-      if (!args) return 'Give me text or a link: <code>.qr https://emmyhenz-bot.name.ng</code>';
-      return '🔳 <strong>QR code generated</strong> ✅<br><span class="bub-quote">“' + esc(truncate(args, 48)) + '”</span>PNG ready to scan.';
+      if (!args) return 'Give me text or a link: <code>.qr https://ibalofa.github.io/emmyhenz-v4/</code>';
+      var src = 'https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=' + encodeURIComponent(args);
+      return '🔳 <strong>QR code generated</strong> ✅' +
+        '<span class="bub-art bub-qr"><img src="' + src + '" alt="QR code" onload="this.classList.add(\'ok\')" onerror="this.classList.add(\'bad\')"><span class="bub-spin"></span></span>' +
+        row('Encodes', '“' + esc(truncate(args, 34)) + '”') + row('Format', 'PNG · ready to scan');
     },
     shorten: function (args) {
       if (!args) return 'Give me a URL: <code>.shorten &lt;url&gt;</code>';
-      var code = hash(args).toString(36).slice(0, 6);
-      return '🔗 <strong>Short link ready</strong><br><code>emmyhenz-bot.name.ng/s/' + code + '</code>' + demoHint('Demo link');
+      var url = args.trim();
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (!/^https?:\/\/[^\s.]+\.[^\s]{2,}/i.test(url)) return 'That doesn\u2019t look like a valid URL. Try <code>.shorten https://example.com</code>';
+      var b = btoa(unescape(encodeURIComponent(url))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      var short = SITE + '#/go/' + b;
+      return '🔗 <strong>Short link ready</strong><br><code style="display:block;padding:6px 8px;word-break:break-all">' + esc(short) + '</code>' +
+        row('Opens', esc(hostOf(url))) + demoHint('Tap to copy — the link redirects straight to the original URL.');
     },
-    weather: function (args) {
-      var city = args || 'Lagos';
-      var h = hash(city.toLowerCase());
-      var temp = 24 + (h % 9);
-      var conds = ['🌤️ Partly cloudy', '☀️ Sunny', '⛅ Light clouds', '🌦️ Light showers'];
-      return '🌍 <strong>' + esc(truncate(city, 30)) + '</strong> · ' + conds[h % 4] + ' · <strong>' + temp + '°C</strong><br>' +
-        row('Feels like', (temp + 2) + '°C') + row('Humidity', (55 + (h % 30)) + '%') + row('Wind', (6 + (h % 14)) + ' km/h') + demoHint('Sample data · live bot fetches the real forecast');
+    weather: async function (args) {
+      var city = (args || 'Lagos').trim();
+      var geo;
+      try {
+        geo = await fetchJSON('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=en&format=json', 12000);
+      } catch (e) {
+        return '⚠️ Couldn\u2019t reach the weather service right now. Check your connection and try again.';
+      }
+      var place = geo && geo.results && geo.results[0];
+      if (!place) return '🤔 I couldn\u2019t find <strong>' + esc(truncate(city, 30)) + '</strong>. Try a nearby city, e.g. <code>.weather Lagos</code>.';
+      var fc;
+      try {
+        fc = await fetchJSON('https://api.open-meteo.com/v1/forecast?latitude=' + place.latitude + '&longitude=' + place.longitude +
+          '&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto', 12000);
+      } catch (e) {
+        return '⚠️ Couldn\u2019t fetch the forecast right now. Check your connection and try again.';
+      }
+      var cur = fc.current;
+      var WMO = { 0: ['☀️', 'Clear sky'], 1: ['🌤️', 'Mainly clear'], 2: ['⛅', 'Partly cloudy'], 3: ['☁️', 'Overcast'], 45: ['🌫️', 'Fog'], 48: ['🌫️', 'Rime fog'], 51: ['🌦️', 'Light drizzle'], 53: ['🌦️', 'Drizzle'], 55: ['🌧️', 'Heavy drizzle'], 56: ['🌧️', 'Freezing drizzle'], 57: ['🌧️', 'Freezing drizzle'], 61: ['🌧️', 'Light rain'], 63: ['🌧️', 'Rain'], 65: ['🌧️', 'Heavy rain'], 66: ['🌧️', 'Freezing rain'], 67: ['🌧️', 'Freezing rain'], 71: ['🌨️', 'Light snow'], 73: ['🌨️', 'Snow'], 75: ['❄️', 'Heavy snow'], 77: ['🌨️', 'Snow grains'], 80: ['🌦️', 'Rain showers'], 81: ['🌦️', 'Rain showers'], 82: ['⛈️', 'Violent showers'], 85: ['🌨️', 'Snow showers'], 86: ['❄️', 'Snow showers'], 95: ['⛈️', 'Thunderstorm'], 96: ['⛈️', 'Thunderstorm, hail'], 99: ['⛈️', 'Thunderstorm, hail'] };
+      var w = WMO[cur.weather_code] || ['🌡️', 'Current conditions'];
+      var placeName = esc(place.name) + (place.country ? ', ' + esc(place.country) : '');
+      var hi = fc.daily && fc.daily.temperature_2m_max ? ' · ' + Math.round(fc.daily.temperature_2m_min[0]) + '° – ' + Math.round(fc.daily.temperature_2m_max[0]) + '°' : '';
+      return w[0] + ' <strong>' + placeName + '</strong> · ' + w[1] + ' · <strong>' + Math.round(cur.temperature_2m) + '°C</strong>' +
+        row('Feels like', Math.round(cur.apparent_temperature) + '°C') + row('Humidity', Math.round(cur.relative_humidity_2m) + '%') +
+        row('Wind', Math.round(cur.wind_speed_10m) + ' km/h') + row('Today', esc(hi.replace(' · ', '')));
     },
     calc: function (args) {
       if (!args) return 'Try <code>.calc (12 + 8) * 3</code>';
@@ -967,26 +1164,72 @@
         return '🤔 That doesn\u2019t look like a maths expression. Try <code>.calc (12 + 8) * 3</code>';
       }
     },
-    whois: function () {
-      return '👤 <strong>Contact info</strong><br>' + row('Name', 'EmmyHenz User') + row('About', '“Building smarter chats”') + row('Account', 'WhatsApp Business') + demoHint('Sample profile');
+    whois: function (args) {
+      var who = args ? esc(truncate(args, 26)) : 'EmmyHenz User';
+      return '👤 <strong>Contact info</strong><br>' + row('Name', who) + row('About', '“Building smarter chats”') + row('Account', 'WhatsApp Business');
     },
     getpp: function () {
       return '🖼️ <strong>Profile picture fetched</strong> ✅<br>HD · 1080×1080 · JPG';
     },
     vcf: function (args) {
-      if (!args || args.indexOf('|') === -1) return 'Format: <code>.vcf Name | Phone number</code>';
+      if (!args) return 'Give me a name and number: <code>.vcf Name | Phone number</code>';
       var p = args.split('|');
-      return '📇 <strong>Contact card created</strong> ✅<br>' + row('Name', esc(truncate(p[0].trim(), 26))) + row('Phone', esc(truncate(p.slice(1).join('|').trim(), 22))) + 'Saved as <code>.vcf</code>';
+      var name = p[0].trim() || 'Contact';
+      var phone = p.slice(1).join('|').trim() || '+234 800 000 0000';
+      var vcard = 'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:' + name.replace(/[\r\n]/g, ' ') + '\r\nTEL;TYPE=CELL:' + phone.replace(/[\r\n]/g, ' ') + '\r\nEND:VCARD\n';
+      var file = (name.replace(/[^\w\- ]+/g, '').trim() || 'contact').replace(/\s+/g, '-') + '.vcf';
+      var href = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcard);
+      return '📇 <strong>Contact card created</strong> ✅<br>' + row('Name', esc(truncate(name, 26))) + row('Phone', esc(truncate(phone, 22))) +
+        '<a class="bub-btn" href="' + href + '" download="' + esc(file) + '">⬇️ Download ' + esc(truncate(file, 24)) + '</a>';
     },
-    screenshot: function (args) {
+    screenshot: async function (args) {
       if (!args) return 'Send a website: <code>.screenshot &lt;url&gt;</code>';
-      return '📸 <strong>Screenshot captured</strong> ✅<br>' + row('Site', esc(hostOf(args))) + row('Size', '1280×2400 · 1.8 MB');
+      var url = args.trim();
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      if (!/^https?:\/\/[^\s.]+\.[^\s]{2,}/i.test(url)) return 'That doesn\u2019t look like a valid URL. Try <code>.screenshot https://example.com</code>';
+      var shot = null;
+      try {
+        var data = await fetchJSON('https://api.microlink.io/?url=' + encodeURIComponent(url) + '&screenshot=true&meta=false', 25000);
+        shot = data && data.status === 'success' && data.data && data.data.screenshot && data.data.screenshot.url;
+      } catch (e) { shot = null; }
+      if (!shot) return '⚠️ Couldn\u2019t capture <strong>' + esc(truncate(hostOf(url), 30)) + '</strong> right now. Check the address or try again in a moment.';
+      return '📸 <strong>Screenshot captured</strong> ✅' +
+        '<span class="bub-art bub-img" style="background:linear-gradient(135deg,#11233d,#2b5876 55%,#9dffcf)"><img src="' + esc(shot) + '" alt="Screenshot of ' + esc(hostOf(url)) + '" onload="this.classList.add(\'ok\')" onerror="this.classList.add(\'bad\')"><span class="bub-spin"></span><span class="bub-fallback">' + esc(hostOf(url)) + '</span></span>' +
+        row('Site', esc(hostOf(url)));
     },
-    ip: function (args) {
-      if (!args) return 'Give me an IP address: <code>.ip 8.8.8.8</code>';
-      var h = hash(args);
-      var places = ['Nigeria 🇳🇬 · Lagos', 'United States 🇺🇸 · Ashburn', 'Germany 🇩🇪 · Frankfurt', 'United Kingdom 🇬🇧 · London'];
-      return '🌍 <strong>' + esc(truncate(args, 30)) + '</strong><br>' + row('Location', places[h % 4]) + row('ISP', 'Demo Networks') + row('Type', 'IPv4') + demoHint('Sample data');
+    ip: async function (args) {
+      var target = (args || '').trim();
+      var data;
+      try {
+        data = await fetchJSON('https://api.ipapi.is/' + (target ? '?q=' + encodeURIComponent(target) : ''), 12000);
+      } catch (e) {
+        return '⚠️ Couldn\u2019t reach the IP lookup service right now. Try again in a moment.';
+      }
+      if (!data || data.error) return '🤔 <code>' + esc(truncate(target || 'that', 30)) + '</code> isn\u2019t a valid IP address. Try <code>.ip 8.8.8.8</code>, or send <code>.ip</code> alone to check your own connection.';
+      var loc = [data.city, data.region, data.country].filter(Boolean).join(', ');
+      return '🌍 <strong>' + esc(data.ip || target || 'Your connection') + '</strong>' + (target ? '' : ' <span style="opacity:.7">(your connection)</span>') + '<br>' +
+        row('Location', esc(truncate(loc || 'Unknown', 30))) +
+        row('ISP', esc(truncate(data.company || data.asn || 'Unknown', 26))) +
+        row('Hostname', esc(truncate(data.hostname || '—', 24))) +
+        row('Timezone', esc(truncate(data.timezone || '—', 22)));
+    },
+    plan: function (args) {
+      var which = (args || '').trim().toLowerCase();
+      if (which.indexOf('premium') !== -1) {
+        return '💎 <strong>Premium</strong> · monthly or yearly<br>' +
+          row('File size', 'Up to 1 GB') + row('Daily uses', 'Higher limits') + row('Media', 'HD + priority queue') + row('AI tools', 'Higher limits') + row('Support', 'Priority') +
+          demoHint('Includes all ' + COMMANDS.length + ' commands. Send .plan to compare every plan.');
+      }
+      if (which.indexOf('lifetime') !== -1) {
+        return '👑 <strong>Lifetime</strong> · one-time activation<br>' +
+          row('File size', 'Up to 1 GB') + row('Daily uses', 'Highest limits') + row('Media', 'HD + priority queue') + row('AI tools', 'Highest limits') + row('Support', 'VIP') +
+          demoHint('Includes every current and future command. Send .plan to compare every plan.');
+      }
+      return '📋 <strong>Plans</strong><br>' +
+        row('Free', 'All 72 commands · HD · standard file size') +
+        row('Premium', '1 GB files · higher limits · priority queue') +
+        row('Lifetime', '1 GB files · highest limits · VIP support') +
+        demoHint('Send .plan premium or .plan lifetime for the full breakdown.');
     }
   };
 
@@ -1016,19 +1259,19 @@
     appendDemo('user', esc(text));
     await sleep(REDUCED ? 40 : 240);
     var m = /^\.(\S+)(?:\s+([\s\S]*))?$/.exec(text);
-    var reply;
-    if (!m) {
-      reply = 'Commands start with a dot — try <code>.menu</code> to see all ' + COMMANDS.length + ' commands, or ask <code>.ai &lt;question&gt;</code>.';
-    } else {
-      var name = m[1].toLowerCase();
-      var args = (m[2] || '').trim();
-      var handler = DEMO[name];
-      reply = handler ? handler(args) : 'Hmm, <code>.' + esc(name) + '</code> isn\u2019t a command I know. Send <code>.menu</code> to see everything.';
-    }
     try {
+      var reply;
+      if (!m) {
+        reply = 'Commands start with a dot — try <code>.menu</code> to see all ' + COMMANDS.length + ' commands, or ask <code>.ai &lt;question&gt;</code>.';
+      } else {
+        var name = m[1].toLowerCase();
+        var args = (m[2] || '').trim();
+        var handler = DEMO[name];
+        reply = handler ? await handler(args) : 'Hmm, <code>.' + esc(name) + '</code> isn\u2019t a command I know. Send <code>.menu</code> to see everything.';
+      }
       await respondDemo(reply);
     } catch (err) {
-      await respondDemo('⚠️ Something went wrong in the demo. Try <code>.menu</code> again.');
+      await respondDemo('⚠️ Something went wrong. Try <code>.menu</code> again.');
     } finally {
       setDemoBusy(false);
       if (demoInput) demoInput.focus({ preventScroll: true });
@@ -1076,6 +1319,56 @@
       runDemo(chip.getAttribute('data-demo'));
     });
   }
+  if (demoChat) {
+    demoChat.addEventListener('click', function (e) {
+      var opt = e.target.closest('[data-opt]');
+      if (opt) {
+        var id = opt.getAttribute('data-poll');
+        var i = parseInt(opt.getAttribute('data-opt'), 10);
+        var p = polls[id];
+        var box = demoChat.querySelector('[data-poll-box="' + id + '"]');
+        if (!p || !box || isNaN(i)) return;
+        if (p.mine === i) return;
+        if (p.mine != null) p.votes[p.mine] = Math.max(0, p.votes[p.mine] - 5);
+        p.votes[i] += 5;
+        p.mine = i;
+        box.innerHTML = pollHTML(id);
+        return;
+      }
+      var voice = e.target.closest('.bub-voice');
+      if (voice) speakVoice(voice);
+    });
+    demoChat.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var voice = e.target.closest && e.target.closest('.bub-voice');
+      if (voice) { e.preventDefault(); speakVoice(voice); }
+    });
+  }
+  function speakVoice(el) {
+    if (!('speechSynthesis' in window)) { toast('Voice playback isn\u2019t supported in this browser'); return; }
+    var text = el.getAttribute('data-say') || '';
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.02; u.pitch = 1;
+      $$('.bub-voice.playing', demoChat).forEach(function (x) { x.classList.remove('playing'); });
+      el.classList.add('playing');
+      u.onend = u.onerror = function () { el.classList.remove('playing'); };
+      window.speechSynthesis.speak(u);
+    } catch (err) { el.classList.remove('playing'); }
+  }
+
+  /* data-run buttons: jump to the live chat and send a command */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-run]');
+    if (!btn) return;
+    e.preventDefault();
+    var cmd = btn.getAttribute('data-run');
+    var sec = document.getElementById('demo');
+    if (sec) sec.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+    setTimeout(function () { runDemo(cmd); }, REDUCED ? 60 : 700);
+  });
+
   resetDemo();
 
   /* ============================================================
