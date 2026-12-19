@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ibaloofa.github.io/emmyhenz-v4/sitemap.xml

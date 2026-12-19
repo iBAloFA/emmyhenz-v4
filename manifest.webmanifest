@@ -1,0 +1,14 @@
+{
+  "name": "EmmyHenz V4 — Smart Update",
+  "short_name": "EmmyHenz V4",
+  "description": "Explore the EmmyHenz V4 Smart Update — 72 commands, HD downloads, 1 GB files on Premium, AI tools and a live demo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#040b08",
+  "theme_color": "#040b08",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EmmyHenz V4 — Smart Update | WhatsApp Bot</title>
+  <meta name="description" content="EmmyHenz V4 Smart Update: 72 commands, HD downloads, 1 GB files on Premium, AI tools, faster chats and rebuilt .vv / .vv2. Explore the full command library and try the live demo.">
+  <meta name="author" content="EmmyHenz">
+  <meta name="theme-color" content="#050d09">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://ibaloofa.github.io/emmyhenz-v4/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EmmyHenz V4">
+  <meta property="og:title" content="EmmyHenz V4 — Smart Update is live 🚀">
+  <meta property="og:description" content="72 commands. HD everything. 1 GB files on Premium. AI built in. Explore what's new and try commands in your browser.">
+  <meta property="og:url" content="https://ibaloofa.github.io/emmyhenz-v4/">
+  <meta property="og:image" content="https://ibaloofa.github.io/emmyhenz-v4/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="EmmyHenz V4 Smart Update — WhatsApp bot landing page">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EmmyHenz V4 — Smart Update is live 🚀">
+  <meta name="twitter:description" content="72 commands. HD everything. 1 GB files on Premium. AI built in.">
+  <meta name="twitter:image" content="https://ibaloofa.github.io/emmyhenz-v4/assets/og.png">
+
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('eh-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "EmmyHenz V4",
+    "applicationCategory": "CommunicationApplication",
+    "operatingSystem": "WhatsApp (Android, iOS, Web)",
+    "softwareVersion": "4.0",
+    "url": "https://ibaloofa.github.io/emmyhenz-v4/",
+    "description": "WhatsApp bot with 72 commands across downloads, AI, media, group admin, automation, security and utilities. Smart Update brings HD media, 1 GB uploads on Premium and rebuilt .vv / .vv2 engines.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "NGN" },
+    "sameAs": ["https://emmyhenz-bot.name.ng"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+    <div class="blob blob-c"></div>
+  </div>
+
+  <div class="scroll-progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <!-- Icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+    <symbol id="i-hd" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M7 9v6M11 9v6M7 12h4M15 9v6h1.5a2.5 2.5 0 0 0 0-6H15Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c2.8.3 5 2.2 5 5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 21V9m0 0 4 4m-4-4-4 4"/><path d="M4 5h16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M20 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-cmd" viewBox="0 0 24 24"><path d="M9 9h6v6H9z"/><path d="M9 9H7.5A2.5 2.5 0 1 1 10 6.5V9Zm0 6H7.5A2.5 2.5 0 1 0 10 17.5V15Zm6-6h1.5A2.5 2.5 0 1 0 14 6.5V9Zm0 6h1.5a2.5 2.5 0 1 1-2.5 2.5V15Z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1 2-1 4-1 5 1 0 3 0 5-1"/><path d="M12 15 9 12c1-4 4-8 9-10 1 5-1 9-4 11l-2 2Z"/><circle cx="15" cy="9" r="1.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7-11-7Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3Z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-11-4 14"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.6 12 20 12 20Z"/></symbol>
+  </svg>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="EmmyHenz V4 home">
+        <span class="brand-mark" aria-hidden="true">EH</span>
+        <span class="brand-text">EmmyHenz <span class="brand-ver">V4</span></span>
+      </a>
+
+      <nav class="nav" id="primaryNav" aria-label="Primary">
+        <a href="#update">What's new</a>
+        <a href="#commands">Commands</a>
+        <a href="#demo">Demo</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Plans</a>
+        <a href="#setup">Setup</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn cmd-trigger" type="button" aria-label="Open command palette (Ctrl+K)" title="Command palette (Ctrl+K)">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <span class="cmd-trigger-text">Search</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="ic ic-sun"><use href="#i-sun"/></svg>
+          <svg class="ic ic-moon"><use href="#i-moon"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm header-cta" href="https://emmyhenz-bot.name.ng" target="_blank" rel="noopener">
+          Open bot
+          <svg class="ic"><use href="#i-ext"/></svg>
+        </a>
+        <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
+          <svg class="ic ic-open"><use href="#i-menu"/></svg>
+          <svg class="ic ic-shut"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow reveal"><span class="pulse-dot"></span> Smart Update · v4.0 is live</p>
+          <h1 class="reveal" style="--d:.06s">EMMYHENZ <span class="grad">V4</span><br>Smart Update <span class="h1-emoji">🚀</span></h1>
+          <p class="lede reveal" style="--d:.12s">The WhatsApp bot that got a brain upgrade. Bigger downloads, rebuilt media engines, AI tools and 72 commands — now in crisp HD.</p>
+
+          <div class="hero-cta reveal" style="--d:.18s">
+            <a class="btn btn-primary" href="#commands">
+              <svg class="ic"><use href="#i-cmd"/></svg>
+              Explore commands
+            </a>
+            <button class="btn btn-ghost" id="copyBroadcast" type="button">
+              <svg class="ic"><use href="#i-copy"/></svg>
+              Copy broadcast
+            </button>
+          </div>
+
+          <ul class="hero-stats reveal" style="--d:.24s" aria-label="Release highlights">
+            <li><strong data-count="72" data-suffix="">0</strong><span>commands</span></li>
+            <li><strong data-count="7" data-suffix="">0</strong><span>categories</span></li>
+            <li><strong data-count="1" data-suffix=" GB">0</strong><span>files on Premium</span></li>
+            <li><strong class="stat-hd">HD</strong><span>default quality</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-visual reveal" style="--d:.15s">
+          <div class="phone-glow" aria-hidden="true"></div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="wa-top">
+                <span class="wa-avatar" aria-hidden="true">EH</span>
+                <div class="wa-who">
+                  <strong>EmmyHenz V4 <svg class="ic wa-verified" aria-label="Verified"><use href="#i-shield"/></svg></strong>
+                  <span>online</span>
+                </div>
+                <span class="wa-badge">v4.0</span>
+              </div>
+              <div class="wa-chat" id="heroChat" aria-hidden="true"></div>
+              <div class="wa-input" aria-hidden="true">
+                <span class="wa-input-pill">Type a command…</span>
+                <span class="wa-send"><svg class="ic"><use href="#i-send"/></svg></span>
+              </div>
+            </div>
+            <span class="phone-notch" aria-hidden="true"></span>
+          </div>
+          <span class="float-chip chip-1"><svg class="ic"><use href="#i-hd"/></svg> HD</span>
+          <span class="float-chip chip-2"><svg class="ic"><use href="#i-spark"/></svg> AI built in</span>
+          <span class="float-chip chip-3"><svg class="ic"><use href="#i-upload"/></svg> 1 GB</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MARQUEE ================= -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+
+    <!-- ================= WHAT'S NEW ================= -->
+    <section class="section" id="update">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Smart Update · what's inside</p>
+          <h2>Everything that just <span class="grad">landed</span>.</h2>
+          <p class="section-sub">New commands, a long list of fixes, and upgrades that make every chat faster.</p>
+        </header>
+
+        <div class="update-grid">
+          <article class="card update-card update-new reveal">
+            <div class="card-top">
+              <span class="card-icon"><svg class="ic"><use href="#i-spark"/></svg></span>
+              <span class="tag tag-new">New commands</span>
+            </div>
+            <h3>Fresh out of the lab</h3>
+            <ul class="feature-list feature-list-lg">
+              <li>
+                <button class="cmd-line" type="button" data-copy=".download"><code>.download</code> <svg class="ic"><use href="#i-copy"/></svg></button>
+                <p>Universal downloader — paste a link from 40+ sites and choose video or audio quality.</p>
+              </li>
+              <li>
+                <button class="cmd-line" type="button" data-copy=".antichannelfwd"><code>.antichannelfwd</code> <svg class="ic"><use href="#i-copy"/></svg></button>
+                <p>Automatically deletes anything forwarded from WhatsApp Channels in your groups.</p>
+              </li>
+            </ul>
+            <div class="chip-row" aria-label="More new commands">
+              <button class="chip mono" type="button" data-copy=".ai">.ai</button>
+              <button class="chip mono" type="button" data-copy=".imagine">.imagine</button>
+              <button class="chip mono" type="button" data-copy=".voice">.voice</button>
+              <button class="chip mono" type="button" data-copy=".enhance">.enhance</button>
+              <button class="chip mono" type="button" data-copy=".schedule">.schedule</button>
+              <button class="chip mono" type="button" data-copy=".antidelete">.antidelete</button>
+              <button class="chip mono" type="button" data-copy=".autoreply">.autoreply</button>
+              <button class="chip mono" type="button" data-copy=".translate">.translate</button>
+            </div>
+            <a class="link-arrow" href="#commands">See all 72 commands <svg class="ic"><use href="#i-arrow"/></svg></a>
+          </article>
+
+          <div class="update-side">
+            <article class="card update-card reveal" style="--d:.08s">
+              <div class="card-top">
+                <span class="card-icon card-icon-amber"><svg class="ic"><use href="#i-check"/></svg></span>
+                <span class="tag tag-fixed">Fixed &amp; improved</span>
+              </div>
+              <h3>Old favourites, rebuilt</h3>
+              <ul class="fixed-list">
+                <li><code>.vv / .vv2</code><span>View-once photos &amp; videos open every time — <code>.vv2</code> now handles HD video.</span></li>
+                <li><code>.tiktok</code><span>HD, no watermark, faster link resolution.</span></li>
+                <li><code>.instagram</code><span>Reels, posts, stories and carousels in full resolution.</span></li>
+                <li><code>.facebook</code><span>HD video and reels, no more broken links.</span></li>
+                <li><code>.video</code><span>Quality picker restored and faster across all sites.</span></li>
+                <li><code>.fwd</code><span>Cross-chat forwarding with filters — no duplicates.</span></li>
+                <li><code>.password</code><span>Passphrase lock fixed, stronger password generation.</span></li>
+                <li><code>.sudo</code><span>Permission checks corrected for trusted users.</span></li>
+                <li><code>.antigroupstatus</code><span>Group-status mentions removed instantly.</span></li>
+                <li><code>.chreact</code><span>Channel reactions work on every new channel post.</span></li>
+                <li><code>.pollvote</code><span>Votes tally correctly and results update live.</span></li>
+              </ul>
+            </article>
+
+            <article class="card update-card reveal" style="--d:.14s">
+              <div class="card-top">
+                <span class="card-icon card-icon-lime"><svg class="ic"><use href="#i-rocket"/></svg></span>
+                <span class="tag tag-also">Also new</span>
+              </div>
+              <h3>Under the hood</h3>
+              <ul class="also-list">
+                <li><span class="also-ic"><svg class="ic"><use href="#i-hd"/></svg></span><div><strong>HD by default</strong><small>Videos &amp; photos arrive crisp.</small></div></li>
+                <li><span class="also-ic"><svg class="ic"><use href="#i-upload"/></svg></span><div><strong>Up to 1 GB on Premium</strong><small>Send and receive bigger files.</small></div></li>
+                <li><span class="also-ic"><svg class="ic"><use href="#i-heart"/></svg></span><div><strong>More free uses</strong><small>Free users get more every day.</small></div></li>
+                <li><span class="also-ic"><svg class="ic"><use href="#i-bolt"/></svg></span><div><strong>Faster web &amp; app</strong><small>Snappier chats everywhere.</small></div></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= COMMAND EXPLORER ================= -->
+    <section class="section section-alt" id="commands">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Command library</p>
+          <h2>72 commands. <span class="grad">One dot.</span></h2>
+          <p class="section-sub">Search, filter and tap any command to copy it. Press <kbd>/</kbd> to jump to search or <kbd>Ctrl</kbd>+<kbd>K</kbd> for the command palette.</p>
+        </header>
+
+        <div class="explorer reveal">
+          <div class="explorer-bar">
+            <label class="search-box" for="cmdSearch">
+              <svg class="ic"><use href="#i-search"/></svg>
+              <input id="cmdSearch" type="search" placeholder="Search commands — try “tiktok”, “hd” or “AI”…" autocomplete="off" spellcheck="false">
+              <kbd>/</kbd>
+            </label>
+            <div class="explorer-meta">
+              <span id="cmdCount" aria-live="polite">Showing 72 of 72</span>
+              <button class="text-btn" id="cmdReset" type="button" hidden>Clear filters</button>
+            </div>
+          </div>
+
+          <div class="filter-chips" id="filterChips" role="tablist" aria-label="Command categories"></div>
+
+          <div class="cmd-grid" id="cmdGrid"></div>
+
+          <div class="empty-state" id="cmdEmpty" hidden>
+            <span class="empty-emoji" aria-hidden="true">🔍</span>
+            <h3>No command matches that</h3>
+            <p>Try a different word, or clear the filters to see all 72 commands.</p>
+            <button class="btn btn-ghost btn-sm" type="button" id="cmdEmptyReset">Show all commands</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LIVE DEMO ================= -->
+    <section class="section" id="demo">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Try it right here</p>
+          <h2>Play with the bot — <span class="grad">no phone needed</span>.</h2>
+          <p class="section-sub">Type a command below or tap a suggestion. Responses are simulated in your browser so you can feel the flow before you link WhatsApp.</p>
+        </header>
+
+        <div class="demo-grid">
+          <div class="demo-chat-wrap reveal">
+            <div class="demo-top">
+              <span class="wa-avatar" aria-hidden="true">EH</span>
+              <div class="wa-who">
+                <strong>EmmyHenz V4 <span class="demo-tag">demo</span></strong>
+                <span id="demoStatus">online · replies instantly</span>
+              </div>
+              <button class="text-btn" id="demoClear" type="button">Restart</button>
+            </div>
+            <div class="wa-chat demo-chat" id="demoChat" role="log" aria-live="polite" aria-label="Simulated chat with EmmyHenz V4"></div>
+            <form class="demo-form" id="demoForm" autocomplete="off">
+              <label class="sr-only" for="demoInput">Type a command</label>
+              <input id="demoInput" type="text" placeholder="e.g. .tiktok https://vt.tiktok.com/…" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="200">
+              <button class="demo-send" type="submit" aria-label="Send command">
+                <svg class="ic"><use href="#i-send"/></svg>
+              </button>
+            </form>
+          </div>
+
+          <div class="demo-side reveal" style="--d:.08s">
+            <h3>Tap to try</h3>
+            <div class="chip-row" id="demoChips">
+              <button class="chip mono" type="button" data-demo=".menu">.menu</button>
+              <button class="chip mono" type="button" data-demo=".vv2">.vv2</button>
+              <button class="chip mono" type="button" data-demo=".tiktok https://vt.tiktok.com/ZS6demo/">.tiktok &lt;link&gt;</button>
+              <button class="chip mono" type="button" data-demo=".ai Explain the Smart Update in 2 lines">.ai &lt;prompt&gt;</button>
+              <button class="chip mono" type="button" data-demo=".download https://example.com/video">.download &lt;link&gt;</button>
+              <button class="chip mono" type="button" data-demo=".imagine neon Lagos skyline at night">.imagine &lt;prompt&gt;</button>
+              <button class="chip mono" type="button" data-demo=".antichannelfwd on">.antichannelfwd on</button>
+              <button class="chip mono" type="button" data-demo=".pollvote Best feature? | HD media | AI tools | 1 GB files">.pollvote</button>
+              <button class="chip mono" type="button" data-demo=".password 16">.password 16</button>
+              <button class="chip mono" type="button" data-demo=".calc (12 + 8) * 3">.calc (12 + 8) * 3</button>
+              <button class="chip mono" type="button" data-demo=".weather Lagos">.weather Lagos</button>
+              <button class="chip mono" type="button" data-demo=".voice Good morning, this is EmmyHenz V4">.voice &lt;text&gt;</button>
+            </div>
+            <div class="demo-tips">
+              <h4>Good to know</h4>
+              <ul>
+                <li>Commands always start with a dot — <code>.menu</code> lists everything.</li>
+                <li>Reply-based commands like <code>.vv</code> and <code>.sticker</code> act on the message you reply to.</li>
+                <li>Demo replies are simulated. The live bot on <a href="https://emmyhenz-bot.name.ng" target="_blank" rel="noopener">emmyhenz-bot.name.ng</a> does the real work.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FEATURES ================= -->
+    <section class="section section-alt" id="features">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Why V4 feels different</p>
+          <h2>Built to be <span class="grad">fast, safe and everywhere</span>.</h2>
+          <p class="section-sub">A smarter media pipeline, guard rails for your groups, and tools that usually need five other apps.</p>
+        </header>
+
+        <div class="bento">
+          <article class="card bento-card bento-wide reveal">
+            <span class="card-icon"><svg class="ic"><use href="#i-bolt"/></svg></span>
+            <h3>Lightning downloads</h3>
+            <p>A rebuilt parallel pipeline resolves links faster and delivers TikTok, Instagram, Facebook and 40+ other sites in HD — no watermark on TikTok.</p>
+            <div class="bento-visual speed-bars" aria-hidden="true">
+              <span style="--w:92%"><em>v4</em><i></i></span>
+              <span style="--w:58%"><em>v3</em><i></i></span>
+            </div>
+          </article>
+
+          <article class="card bento-card reveal" style="--d:.05s">
+            <span class="card-icon card-icon-lime"><svg class="ic"><use href="#i-upload"/></svg></span>
+            <h3>1 GB on Premium</h3>
+            <p>Send and receive large videos, ZIPs and documents — up to a full gigabyte per file.</p>
+          </article>
+
+          <article class="card bento-card reveal" style="--d:.1s">
+            <span class="card-icon"><svg class="ic"><use href="#i-hd"/></svg></span>
+            <h3>HD everything</h3>
+            <p>Photos and videos arrive in HD by default. Compressed one? Reply with <code>.hd</code> to restore it.</p>
+          </article>
+
+          <article class="card bento-card reveal">
+            <span class="card-icon card-icon-blue"><svg class="ic"><use href="#i-spark"/></svg></span>
+            <h3>AI, no extra apps</h3>
+            <p><code>.ai</code>, <code>.imagine</code>, <code>.voice</code> and <code>.translate</code> live inside your chat. Free users get daily uses on every AI tool.</p>
+          </article>
+
+          <article class="card bento-card reveal" style="--d:.05s">
+            <span class="card-icon card-icon-amber"><svg class="ic"><use href="#i-shield"/></svg></span>
+            <h3>Group guard</h3>
+            <p><code>.antichannelfwd</code>, <code>.antilink</code>, <code>.antispam</code> and <code>.antigroupstatus</code> keep groups clean automatically.</p>
+          </article>
+
+          <article class="card bento-card bento-wide reveal" style="--d:.1s">
+            <span class="card-icon card-icon-amber"><svg class="ic"><use href="#i-eye"/></svg></span>
+            <h3>Your chat, your rules</h3>
+            <p>Lock commands behind a passphrase with <code>.password</code>, grant trusted people access with <code>.sudo</code>, and recover deleted messages with <code>.antidelete</code>. Everything toggles on or off on your command.</p>
+            <div class="bento-pills" aria-hidden="true">
+              <span class="pill"><svg class="ic"><use href="#i-lock"/></svg> Passphrase lock</span>
+              <span class="pill"><svg class="ic"><use href="#i-shield"/></svg> Sudo access</span>
+              <span class="pill"><svg class="ic"><use href="#i-eye"/></svg> Anti-delete</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PRICING ================= -->
+    <section class="section" id="pricing">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Plans</p>
+          <h2>Free got better. <span class="grad">Premium goes bigger.</span></h2>
+          <p class="section-sub">Every plan includes the full command library. Upgrade on the official website whenever you need more.</p>
+        </header>
+
+        <div class="table-scroll reveal">
+          <table class="plan-table">
+            <thead>
+              <tr>
+                <th scope="col"><span class="sr-only">Feature</span></th>
+                <th scope="col">
+                  <span class="plan-name">Free</span>
+                  <span class="plan-note">Free forever</span>
+                </th>
+                <th scope="col" class="plan-pop">
+                  <span class="pop-badge">Most popular</span>
+                  <span class="plan-name">Premium</span>
+                  <span class="plan-note">Monthly or yearly</span>
+                </th>
+                <th scope="col">
+                  <span class="plan-name">Lifetime</span>
+                  <span class="plan-note">One-time payment</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Command library</th>
+                <td>All 72 commands</td>
+                <td class="plan-pop">All 72 commands</td>
+                <td>All 72 commands</td>
+              </tr>
+              <tr>
+                <th scope="row">Daily uses</th>
+                <td>More free uses than ever</td>
+                <td class="plan-pop">Higher limits</td>
+                <td>Highest limits</td>
+              </tr>
+              <tr>
+                <th scope="row">File size</th>
+                <td>Standard</td>
+                <td class="plan-pop"><strong>Up to 1 GB</strong></td>
+                <td><strong>Up to 1 GB</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">Media quality</th>
+                <td>HD</td>
+                <td class="plan-pop">HD + priority queue</td>
+                <td>HD + priority queue</td>
+              </tr>
+              <tr>
+                <th scope="row">AI tools</th>
+                <td>Free daily uses</td>
+                <td class="plan-pop">Higher AI limits</td>
+                <td>Highest AI limits</td>
+              </tr>
+              <tr>
+                <th scope="row">Early access to new commands</th>
+                <td><span class="dash" aria-label="Not included">—</span></td>
+                <td class="plan-pop"><svg class="ic yes" aria-label="Included"><use href="#i-check"/></svg></td>
+                <td><svg class="ic yes" aria-label="Included"><use href="#i-check"/></svg></td>
+              </tr>
+              <tr>
+                <th scope="row">Support</th>
+                <td>Community</td>
+                <td class="plan-pop">Priority</td>
+                <td>VIP</td>
+              </tr>
+              <tr class="plan-cta-row">
+                <td></td>
+                <td><a class="btn btn-ghost btn-sm" href="#demo">Try the demo</a></td>
+                <td class="plan-pop"><a class="btn btn-primary btn-sm" href="https://emmyhenz-bot.name.ng" target="_blank" rel="noopener">Get Premium <svg class="ic"><use href="#i-ext"/></svg></a></td>
+                <td><a class="btn btn-ghost btn-sm" href="https://emmyhenz-bot.name.ng" target="_blank" rel="noopener">Go Lifetime <svg class="ic"><use href="#i-ext"/></svg></a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine-print reveal">Plans, billing currency and the latest pricing are shown on <a href="https://emmyhenz-bot.name.ng" target="_blank" rel="noopener">emmyhenz-bot.name.ng</a>.</p>
+      </div>
+    </section>
+
+    <!-- ================= SETUP ================= -->
+    <section class="section section-alt" id="setup">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Get started in minutes</p>
+          <h2>Three steps to your <span class="grad">smarter inbox</span>.</h2>
+        </header>
+
+        <ol class="steps">
+          <li class="card step reveal">
+            <span class="step-num">1</span>
+            <h3>Open the website</h3>
+            <p>Head to <a href="https://emmyhenz-bot.name.ng" target="_blank" rel="noopener">emmyhenz-bot.name.ng</a> and choose a plan. Free works instantly — no card needed.</p>
+          </li>
+          <li class="card step reveal" style="--d:.08s">
+            <span class="step-num">2</span>
+            <h3>Link your WhatsApp</h3>
+            <p>Tap <strong>Pair</strong>, then enter the code on your phone under <strong>WhatsApp → Linked devices → Link a device</strong>.</p>
+          </li>
+          <li class="card step reveal" style="--d:.16s">
+            <span class="step-num">3</span>
+            <h3>Send .menu</h3>
+            <p>The bot replies with the full command menu. Try <code>.vv</code> on a view-once message or <code>.download</code> with any link.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= CHANGELOG ================= -->
+    <section class="section" id="changelog">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Release notes</p>
+          <h2>The road to <span class="grad">V4</span>.</h2>
+        </header>
+
+        <div class="timeline">
+          <article class="timeline-item reveal">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-head">
+              <span class="tag tag-new">v4.0</span>
+              <h3>Smart Update</h3>
+              <time datetime="2026-12-19">19 Dec 2026</time>
+            </div>
+            <ul>
+              <li><code>.download</code> and <code>.antichannelfwd</code> join the library, plus AI and automation commands.</li>
+              <li><code>.vv</code> and <code>.vv2</code> rebuilt; TikTok, Instagram, Facebook and video downloads fixed in HD.</li>
+              <li>Files up to 1 GB on Premium, more free uses for free users, faster website and app.</li>
+            </ul>
+          </article>
+
+          <article class="timeline-item reveal" style="--d:.06s">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-head">
+              <span class="tag tag-improved">v3.6</span>
+              <h3>Group Guard</h3>
+              <time datetime="2026-09-24">24 Sep 2026</time>
+            </div>
+            <ul>
+              <li><code>.antilink</code> v2 with automatic warnings and <code>.antispam</code> rate limits.</li>
+              <li><code>.hidetag</code>, <code>.mute</code> and <code>.unmute</code> for quieter groups.</li>
+            </ul>
+          </article>
+
+          <article class="timeline-item reveal" style="--d:.12s">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-head">
+              <span class="tag tag-improved">v3.0</span>
+              <h3>AI Preview</h3>
+              <time datetime="2026-07-15">15 Jul 2026</time>
+            </div>
+            <ul>
+              <li>First AI commands enter public beta: <code>.ai</code>, <code>.translate</code> and <code>.caption</code>.</li>
+              <li>Sticker engine v3 and HD profile picture downloads with <code>.getpp</code>.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section section-alt" id="faq">
+      <div class="container narrow">
+        <header class="section-head reveal">
+          <p class="eyebrow">Questions</p>
+          <h2>Quick <span class="grad">answers</span>.</h2>
+        </header>
+
+        <div class="faq reveal">
+          <details>
+            <summary>Is EmmyHenz free? <svg class="ic"><use href="#i-chev"/></svg></summary>
+            <p>Yes. The Free plan includes all 72 commands and more free uses than previous versions. Premium raises your limits and unlocks files up to 1 GB.</p>
+          </details>
+          <details>
+            <summary>What does “up to 1 GB on Premium” mean? <svg class="ic"><use href="#i-chev"/></svg></summary>
+            <p>On Premium you can send and receive files as large as 1 GB through the bot — big videos, ZIP archives and documents included. Free users keep the standard size limit.</p>
+          </details>
+          <details>
+            <summary>Why were .vv and .vv2 broken, and what changed? <svg class="ic"><use href="#i-chev"/></svg></summary>
+            <p>Both engines were rebuilt on the new media pipeline. <code>.vv</code> handles view-once photos and short videos reliably, while <code>.vv2</code> is the second-generation engine built for speed and HD video.</p>
+          </details>
+          <details>
+            <summary>What's the difference between .vv and .vv2? <svg class="ic"><use href="#i-chev"/></svg></summary>
+            <p><code>.vv</code> is the classic engine; <code>.vv2</code> uses the newer pipeline with faster decoding and HD video support. If one struggles with a message, try the other.</p>
+          </details>
+          <details>
+            <summary>How is .antichannelfwd different from .antilink? <svg class="ic"><use href="#i-chev"/></svg></summary>
+            <p><code>.antilink</code> removes links posted by group members. <code>.antichannelfwd</code> deletes messages that were forwarded from WhatsApp Channels — even when they contain no link.</p>
+          </details>
+          <details>
+            <summary>Does EmmyHenz work in groups? <svg class="ic"><use href="#i-chev"/></svg></summary>
+            <p>Yes. Group commands like <code>.welcome</code>, <code>.pollvote</code>, <code>.tagall</code>, <code>.antilink</code> and <code>.antichannelfwd</code> are made for group chats. Add the bot to a group and make it an admin so moderation commands can act.</p>
+          </details>
+          <details>
+            <summary>Where do I manage my plan? <svg class="ic"><use href="#i-chev"/></svg></summary>
+            <p>Everything is managed from the official website at <a href="https://emmyhenz-bot.name.ng" target="_blank" rel="noopener">emmyhenz-bot.name.ng</a> — plans, billing and linking your device.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CTA ================= -->
+    <section class="section cta-section">
+      <div class="container">
+        <div class="cta-band reveal">
+          <div>
+            <h2>Ready for the <span class="grad">Smart Update</span>?</h2>
+            <p>Link your WhatsApp and send <code>.menu</code> — it takes less than a minute.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://emmyhenz-bot.name.ng" target="_blank" rel="noopener">
+              Open emmyhenz-bot.name.ng
+              <svg class="ic"><use href="#i-ext"/></svg>
+            </a>
+            <button class="btn btn-ghost" type="button" id="shareBtn">
+              <svg class="ic"><use href="#i-send"/></svg>
+              Share this page
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="EmmyHenz V4 home">
+          <span class="brand-mark" aria-hidden="true">EH</span>
+          <span class="brand-text">EmmyHenz <span class="brand-ver">V4</span></span>
+        </a>
+        <p>The smart WhatsApp bot. 72 commands, HD media, AI tools and group guard — all behind one dot.</p>
+      </div>
+      <nav class="footer-col" aria-label="Explore">
+        <h4>Explore</h4>
+        <a href="#update">What's new</a>
+        <a href="#commands">Command library</a>
+        <a href="#demo">Live demo</a>
+        <a href="#pricing">Plans</a>
+      </nav>
+      <nav class="footer-col" aria-label="Resources">
+        <h4>Resources</h4>
+        <a href="#setup">Setup guide</a>
+        <a href="#changelog">Changelog</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://emmyhenz-bot.name.ng" target="_blank" rel="noopener">Official website ↗</a>
+      </nav>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span id="year">2026</span> EmmyHenz. All rights reserved.</p>
+      <p class="disclaimer">WhatsApp is a trademark of Meta. EmmyHenz is an independent bot and is not affiliated with or endorsed by WhatsApp or Meta.</p>
+    </div>
+  </footer>
+
+  <!-- Command palette -->
+  <div class="palette" id="palette" hidden>
+    <div class="palette-backdrop" data-close-palette></div>
+    <div class="palette-box" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-input">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="paletteInput" type="text" placeholder="Search commands or jump to a section…" autocomplete="off" spellcheck="false" aria-label="Search commands" aria-controls="paletteList" aria-expanded="true" role="combobox">
+        <kbd>Esc</kbd>
+      </div>
+      <ul class="palette-list" id="paletteList" role="listbox" aria-label="Results"></ul>
+      <div class="palette-foot" aria-hidden="true">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> select</span>
+        <span><kbd>Ctrl</kbd> <kbd>K</kbd> toggle</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
