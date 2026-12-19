@@ -2,7 +2,7 @@
 
 A polished, interactive announcement site for the **EmmyHenz V4 Smart Update** — the WhatsApp bot with 72 commands, HD downloads, 1 GB files on Premium, and built-in AI tools.
 
-Live site: **https://ibaloofa.github.io/emmyhenz-v4/**
+Live site: **https://ibalofa.github.io/emmyhenz-v4/**
 
 ## Highlights
 

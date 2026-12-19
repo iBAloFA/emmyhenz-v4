@@ -1,5 +1,5 @@
 /* EmmyHenz V4 — Smart Update: offline shell */
-const CACHE = 'emmyhenz-v4-v1';
+const CACHE = 'emmyhenz-v4-v2';
 const ASSETS = [
   './',
   './index.html',
