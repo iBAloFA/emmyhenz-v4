@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { config } = require('../config');
+const humanize = require('../lib/humanize');
 
 let stats = { commands: 0, groups: 0, chats: new Set(), startedAt: Date.now() };
 
@@ -28,17 +29,22 @@ module.exports = {
       if (!args) return 'Usage: `.bc Announcement text here`';
       let sent = 0;
       let failed = 0;
-      const targets = Array.from(stats.chats);
-      for (const jid of targets) {
+      const all = Array.from(stats.chats);
+      const targets = all.slice(0, config.bcMaxTargets);
+      for (let i = 0; i < targets.length; i++) {
+        const jid = targets[i];
+        if (i > 0) await humanize.bcDelay();
         try {
           await ctx.sock.sendMessage(jid, { text: '📢 *BROADCAST*\n\n' + args });
           sent++;
-          await new Promise((r) => setTimeout(r, 1200));
         } catch (e) {
           failed++;
         }
       }
-      return '📡 Broadcast done · sent to ' + sent + ' chat' + (sent === 1 ? '' : 's') + (failed ? ' · ' + failed + ' failed' : '') + '.\n(1.2s pause between sends to reduce ban risk.)';
+      let out = '📡 Broadcast done · sent to ' + sent + ' chat' + (sent === 1 ? '' : 's') + (failed ? ' · ' + failed + ' failed' : '') + '.';
+      if (all.length > targets.length) out += '\n⚠️ Safety cap: only the first ' + config.bcMaxTargets + ' of ' + all.length + ' chats were messaged (BC_MAX_TARGETS in .env).';
+      out += '\nRandom ' + Math.round(config.bcMinMs / 1000) + '–' + Math.round(config.bcMaxMs / 1000) + 's pause between sends to reduce ban risk.';
+      return out;
     }
   },
   stats: {
