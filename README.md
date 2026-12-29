@@ -26,6 +26,8 @@ Live site: **https://ibalofa.github.io/emmyhenz-v4/**
 - **What's new** — the two new commands (`.download`, `.antichannelfwd`), the eleven fixed/improved items (`.vv | .vv2`, `.tiktok`, `.instagram`, `.facebook`, `.video`, `.fwd`, `.password`, `.sudo`, `.antigroupstatus`, `.chreact`, `.pollvote`) and the "Also new" upgrades.
 - **Plans comparison** — Free, Premium and Lifetime columns (feature comparison only, no prices).
 - **Copy broadcast** — copies the original WhatsApp-formatted update text for sharing.
+- **Share & connect** — one-tap share to WhatsApp, Telegram, X and Facebook, copy-link, native mobile share sheet, a scan-to-open QR code, and a floating "Chat" button that jumps to the live chat from anywhere on the page.
+- **WhatsApp funnel (configurable)** — set `CONFIG.botWhatsApp` in `app.js` and every chat reply gains a "Send the same in WhatsApp" deep link plus a WhatsApp button in the chat header; leave it empty and the buttons fall back to page-share. Optional `CONFIG.socials` URLs render follow links.
 - **Dark / light theme** with persistence, scroll-spy navigation, reveal animations, and a responsive layout down to small phones.
 - **PWA-ready** — web manifest, service worker offline caching, icons, social share card (`assets/og.png`), `404.html`, `robots.txt` and `sitemap.xml`.
 
@@ -59,6 +61,20 @@ All command metadata lives in the `COMMANDS` array near the top of `app.js`:
 ```
 
 `cat` maps to `CATS`; `s` is an optional status badge (`new`, `fixed`, `improved`, `premium`). Chat replies are handled in the `DEMO` handler map further down the file (handlers may be `async` for networked commands). Command toggles live in `TOGGLES` and persist to `localStorage`.
+
+## Connecting your own WhatsApp / socials
+
+The `CONFIG` block at the top of `app.js` is the re-branding surface:
+
+```js
+var CONFIG = {
+  botWhatsApp: '',            // e.g. '2348012345678' — enables wa.me deep links
+  socials: { x: '', facebook: '', telegram: '', instagram: '' },
+  shareText: '…'              // text used by every share button and QR target
+};
+```
+
+With `botWhatsApp` set, the chat header shows a WhatsApp button (opens `.menu` pre-filled) and each bot reply shows "Send the same in WhatsApp". Without it, the same buttons share the page link instead — nothing looks broken.
 
 ## Deploying
 

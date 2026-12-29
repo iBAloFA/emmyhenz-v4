@@ -9,6 +9,25 @@
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var SITE = 'https://ibalofa.github.io/emmyhenz-v4/';
 
+  /* ============================================================
+     CONFIG — the only block you edit to re-brand or connect WhatsApp
+     botWhatsApp: digits with country code (e.g. '2348012345678').
+       Set it and every chat reply gets a "Send the same in WhatsApp"
+       link plus a WhatsApp button in the chat header. Leave empty to
+       fall back to plain page-share buttons.
+     socials: optional profile URLs shown as follow links.
+     ============================================================ */
+  var CONFIG = {
+    botWhatsApp: '',
+    socials: { x: '', facebook: '', telegram: '', instagram: '' },
+    shareText: '🚀 EmmyHenz V4 Smart Update — 72 commands, HD downloads, live AI and more. Try it right on the page:'
+  };
+
+  function waURL(msg) {
+    var num = String(CONFIG.botWhatsApp || '').replace(/\D/g, '');
+    return 'https://wa.me/' + (num ? num + '?' : '?') + 'text=' + encodeURIComponent(msg || CONFIG.shareText + ' ' + SITE);
+  }
+
   /* Short-link redirector: #/go/<base64url> -> stored URL */
   (function () {
     var m = /^#\/go\/([A-Za-z0-9_-]+)$/.exec(location.hash || '');
@@ -1249,6 +1268,18 @@
     }
   }
 
+  function addWaAction(cmdText) {
+    var last = demoChat && demoChat.querySelector('.msg.bot:last-child .bubble');
+    if (!last || last.querySelector('.bub-wa')) return;
+    var a = document.createElement('a');
+    a.className = 'bub-wa';
+    a.href = waURL(cmdText);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.innerHTML = '<svg class="ic"><use href="#i-whatsapp"/></svg> Send the same in WhatsApp';
+    last.appendChild(a);
+  }
+
   async function runDemo(raw) {
     if (demoBusy || !demoChat) return;
     var text = String(raw || '').trim();
@@ -1270,6 +1301,7 @@
         reply = handler ? await handler(args) : 'Hmm, <code>.' + esc(name) + '</code> isn\u2019t a command I know. Send <code>.menu</code> to see everything.';
       }
       await respondDemo(reply);
+      if (CONFIG.botWhatsApp) addWaAction(text);
     } catch (err) {
       await respondDemo('⚠️ Something went wrong. Try <code>.menu</code> again.');
     } finally {
@@ -1368,6 +1400,62 @@
     if (sec) sec.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
     setTimeout(function () { runDemo(cmd); }, REDUCED ? 60 : 700);
   });
+
+  /* ============================================================
+     SHARE & CONNECT — WhatsApp / Telegram / X / Facebook / QR / FAB
+     ============================================================ */
+  (function initShareAndConnect() {
+    var shareMsg = CONFIG.shareText + ' ' + SITE;
+    var wa = $('#shWa'); if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(shareMsg);
+    var tg = $('#shTg'); if (tg) tg.href = 'https://t.me/share/url?url=' + encodeURIComponent(SITE) + '&text=' + encodeURIComponent(CONFIG.shareText);
+    var x = $('#shX'); if (x) x.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(CONFIG.shareText) + '&url=' + encodeURIComponent(SITE);
+    var fb = $('#shFb'); if (fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(SITE);
+    var cp = $('#shCopy'); if (cp) cp.addEventListener('click', function () { copyText(SITE); });
+    var more = $('#shMore'); if (more) more.addEventListener('click', function () {
+      if (navigator.share) { navigator.share({ title: 'EmmyHenz V4 — Smart Update', text: CONFIG.shareText, url: SITE }).catch(function () {}); }
+      else copyText(SITE);
+    });
+    var qr = $('#shareQr');
+    if (qr) qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=224x224&margin=8&data=' + encodeURIComponent(SITE);
+
+    var launch = $('#waLaunch');
+    if (launch) {
+      launch.href = waURL(CONFIG.botWhatsApp ? '.menu' : shareMsg);
+      launch.textContent = CONFIG.botWhatsApp ? 'WhatsApp' : 'Share';
+    }
+
+    var row = $('#socialRow');
+    if (row) {
+      var links = [];
+      if (CONFIG.socials.x) links.push(['X', CONFIG.socials.x, '#i-x']);
+      if (CONFIG.socials.facebook) links.push(['Facebook', CONFIG.socials.facebook, '#i-facebook']);
+      if (CONFIG.socials.telegram) links.push(['Telegram', CONFIG.socials.telegram, '#i-telegram']);
+      if (CONFIG.socials.instagram) links.push(['Instagram', CONFIG.socials.instagram, '#i-heart']);
+      if (links.length) {
+        row.hidden = false;
+        row.innerHTML = '<h4>Follow</h4><div class="share-row">' + links.map(function (l) {
+          return '<a class="share-btn" href="' + esc(l[1]) + '" target="_blank" rel="noopener"><svg class="ic"><use href="' + l[2] + '"/></svg> ' + esc(l[0]) + '</a>';
+        }).join('') + '</div>';
+      }
+    }
+
+    var fab = $('#chatFab');
+    if (fab) {
+      fab.addEventListener('click', function () {
+        var sec = $('#demo');
+        if (sec) sec.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+        setTimeout(function () { if (demoInput) demoInput.focus({ preventScroll: true }); }, REDUCED ? 60 : 650);
+      });
+      var dsec = $('#demo');
+      if ('IntersectionObserver' in window && dsec) {
+        new IntersectionObserver(function (entries) {
+          fab.classList.toggle('show', !entries[0].isIntersecting);
+        }, { threshold: 0.04 }).observe(dsec);
+      } else {
+        fab.classList.add('show');
+      }
+    }
+  })();
 
   resetDemo();
 
